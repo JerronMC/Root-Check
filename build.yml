@@ -1,0 +1,31 @@
+# Save this file in your repo as: .github/workflows/build.yml
+name: Build APK
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.7
+      - name: Arrange project
+        run: |
+          mkdir -p app/src/main/java/com/jerrontech/rootcheck app/src/main/res/mipmap-xxxhdpi
+          cp MainActivity.java app/src/main/java/com/jerrontech/rootcheck/
+          cp AndroidManifest.xml app/src/main/
+          cp logo.png app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+          cp app.build.gradle app/build.gradle
+          cp root.build.gradle build.gradle
+      - name: Build
+        run: gradle assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RootCheck-v1.0
+          path: app/build/outputs/apk/debug/*.apk
